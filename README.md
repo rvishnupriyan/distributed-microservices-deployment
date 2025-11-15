@@ -1,87 +1,131 @@
-# distributed-microservices-deployment
-Microservices + Docker + SSH Deployment Pipeline Project
-the application is splitted with the three microservices namely 
-        * user
-        * product
-        * notifications
-Port Numbers for the services are:
-for user-service : 8001
-for product-service : 8002
-for notifications-service : 8003
-by using SSH building a complete automated Deployment, testing, rollback, for the all the above three service namely user,product,notifications
-after creating docker image for each 3 services then run those docker images on individual VMs
-and then making connections between the VMs
-The connections are  like:
-    ----> user to product
-    ----> product to notifications
-we are trying to have the secure communication between the services with the help of ssh
-
-
----------------Documentation-----------
-
-   Custom Application Deployment and Traffic Analysis Pipeline Documentation
+Distributed Microservices Deployment Pipeline
+Microservices • Docker • SSH • Automation • Rollback • Traffic Analysis
 
 1. Problem Statement
-develop a complete deployment pipeline for a distributed application consisting of three microservices (User Service, Product Service, Notification Service), each running in separate Docker containers. Each service must expose an API endpoint and communicate with others over the internal Docker network.
+The goal of this project is to design and implement a distributed microservices deployment pipeline using Docker containers running on separate Ubuntu VMs.
+  •	Each microservice must:
+  •	Be deployed automatically using SSH
+  •	Expose its own API endpoint
+  •	Communicate securely using SSH tunnels
+  •	Support rollback
+Provide logs and network traffic analysis using Wireshark/tcpdump
+
 2. Git Workflow
-Branching, commits, documentation management.
+  •	Created a main branch in the central repository.
+  •	Granted read + write access to all 4 team members.
+  •	Team members commit and push changes to the repository.
+  •	Each microservice and deployment script is maintained in dedicated folders.
 
 3. Use Case
-use case is to simulate how a real DevOps team deploys, secures, monitors, and maintains distributed microservices across multiple servers with full automation and network analysis.
+This project simulates a real DevOps production environment where:
+  •	Applications run on multiple servers
+  •	Deployment is automated using SSH and scripts
+  •	Microservices communicate securely across machines
+  •	Network traffic is captured and analyzed
+  •	Rollbacks can be performed instantly in case of failure
+It models how DevOps teams deploy, maintain, test, and monitor distributed systems.
+
 4. Introduction
-This project implements a complete deployment pipeline for a distributed microservices architecture consisting of User, Product, and Notification services. Each runs in a separate Docker container, deployed on three Ubuntu VMs. Inter-service communication is secured using SSH tunnels and validated using Wireshark.
+The system consists of three microservices:
+  •	User Service
+  •	Product Service
+  •	Notification Service
+Each microservice runs on a different VM and inside a separate Docker container.
+Inter-service communication is routed through secure SSH tunnels instead of exposing open network ports.
+API communication is validated using curl, and network packets are captured and analyzed using Wireshark or tcpdump.
 
 5. What We Did
-	First Created One Main Branch In Git and give Access for 4 members so then the remaining members can have Write and Read access to do changes in Git
-	And then Created 3 VMs in Virtual Box for the 3 services namely 
-	User service
-	Product service
-	Notification service
+  •	Created Git repository and granted access to all team members
+  •	Built 3 Ubuntu VMs using VirtualBox
+  •	Installed Docker and containerized all three microservices
+  •	Developed automated deployment scripts using SSH
+  •	Established secure communication using SSH tunnels
+  •	Performed packet capturing and network traffic analysis
+  •	Implemented rollback using previous Docker image tags
+  •	Documented full workflow
 
 6. Objectives
-- Containerize microservices
-- Deploy each service to a separate VM
-- Automate deployments with SSH
-- Capture API traffic using Wireshark
-- Implement rollback and Git versioning
+  •	Containerize all three microservices
+  •	Deploy each microservice to its own VM
+  •	Automate deployment using SSH and shell scripts
+  •	Secure communication between services using SSH tunneling
+  •	Capture and analyze network traffic
+  •	Maintain version control and rollback capability
+  •	Provide complete documentation of the process
 
-7. Architecture
-Three microservices:
-- User Service (VM1, Port 5000)
-- Product Service (VM2, Port 5001)
-- Notification Service (VM3, Port 5002)
+7. Architecture Overview (Text-Only)
+  •	VM1: Runs User Service (port 5000 → exposed as 8001)
+  •	VM2: Runs Product Service (port 5001 → exposed as 8002)
+  •	VM3: Runs Notification Service (port 5002 → exposed as 8003)
+Communication flow:
+  •	User Service communicates with Product Service
+  •	Product Service communicates with Notification Service
+  •	All communication happens securely through SSH tunnels.
 
 8. Tools Used
-Ubuntu VMs, Docker, SSH, Git, Wireshark, curl, VSCode.
-
+  •	Ubuntu Virtual Machines
+  •	Docker & Docker Engine
+  •	SSH + SCP
+  •	Git & GitHub
+  •	Wireshark / tcpdump
+  •	curl
+  •	VS Code
 9. VM Setup
-Install Docker:
-sudo apt update
-sudo apt install docker.io -y
-
+Installed Docker on all three VMs:
+  1. sudo apt update
+  2. sudo apt install docker.io -y
+  3. sudo systemctl enable docker
+Created user directories and uploaded microservice code via SCP.
 10. Microservices
-Each service includes app.py, Dockerfile, requirements.txt.
-
+Each microservice includes:
+  •	app.py → Python Flask API
+  •	Dockerfile → Defines container build steps
+  •	requirements.txt → Python dependencies
+Each microservice is isolated and exposes its own endpoint.
 11. Deployment via SSH
-Code upload:
-scp -r user-service ubuntu@VM1_IP:/home/ubuntu/
-Remote build:
-docker build -t user-service .
+Copy files to remote VM:
+  1. scp -r user-service ubuntu@VM1_IP:/home/ubuntu/
+Build Docker image on remote VM:
+  2. ssh ubuntu@VM1_IP "cd user-service && docker build -t user-service ."
+Run the container:
+  3. ssh ubuntu@VM1_IP "docker run -d -p 8001:5000 user-service"
+Repeat similar instructions for Product Service and Notification Service.
 
 12. SSH Tunnel Setup
-ssh -L 6000:localhost:5000 ubuntu@VM1_IP
+Used SSH port forwarding to enable secure communication:
+  1. ssh -L 6000:localhost:5000 ubuntu@VM1_IP
+This allows the service to be accessed locally via:
+  2. http://localhost:6000
+Similar tunnels were created for product and notification services.
 
-13. Wireshark Testing
-Capture using:
-sudo tcpdump -i any -w capture.pcap
+13. Wireshark / tcpdump Testing
+Captured network traffic using:
+  1. sudo tcpdump -i any -w capture.pcap
+The file was then opened in Wireshark to analyze:
+  •	HTTP request/response flow
+  •	Encrypted SSH tunnel traffic
+  •	Service-to-service communication
 
-14. API Tests
-curl  http://localhost:6000/users/10
+14. API Testing
+Verified API functions using curl:
+1.	curl http://localhost:6000/users/10
+Tests were performed for all three microservice endpoints.
 
-15. Rollback
-docker run user-service:previous
-
+15. Rollback Process
+List available images:
+  1. docker images
+Run previous version:
+  2. docker run user-service:<old_version_tag>
+Rollback scripts automate the process and restore the last working image.
 
 16. Conclusion
-Project successfully demonstrates container deployment, secure service communication, traffic validation, rollback, and documentation.
+  •	This project successfully implemented:
+  •	Distributed microservice deployment
+  •	Dockerized containers across multiple VMs
+  •	Automated SSH-based deployment
+  •	Secure communication using SSH tunnels
+  •	API traffic analysis with Wireshark
+  •	Rollback and version control
+  •	Team collaboration through Git
+The pipeline demonstrates real DevOps practices for managing distributed applications professionally and efficiently.
 
